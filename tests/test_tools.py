@@ -2,7 +2,7 @@
 Isolation tests for the three FitFindr tools (tools.py).
 
 Each tool is tested on its own, before being wired into the agent loop, and each
-has at least one required failure-mode test (see CLAUDE.md error-handling table):
+has at least one required failure-mode test:
 
     search_listings  — no matches must return []  (never raise)
     suggest_outfit   — empty wardrobe must return a useful non-empty string
@@ -19,7 +19,7 @@ from types import SimpleNamespace
 import tools
 from utils.data_loader import get_example_wardrobe, load_listings
 
-# A real listing dict to feed the generative tools (the anchor item from planning.md).
+# A real listing dict to feed the generative tools.
 _ITEM = next(item for item in load_listings() if item["id"] == "lst_002")
 _EXAMPLE_WARDROBE = get_example_wardrobe()
 _EMPTY_WARDROBE = {"items": []}
@@ -45,7 +45,7 @@ def _fake_groq_client(content: str = "canned llm text", capture: dict | None = N
 # ─────────────────────────────────────────────────────────────────────────────
 
 def test_search_ranks_best_keyword_match_first():
-    """The anchor query from planning.md: 'vintage graphic tee', size M, <= $30
+    """The main example query: 'vintage graphic tee', size M, <= $30
     surfaces lst_002 (Y2K Baby Tee) as the top result — it hits all three
     keywords, passes the token size filter ('M' in 'S/M') and the price ceiling."""
     results = tools.search_listings(
@@ -160,7 +160,7 @@ def test_create_fit_card_uses_high_temp_and_item_details(monkeypatch):
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Tool 4: compare_price  (Stretch 2 — pure / deterministic, no LLM, zero-mock)
+# Tool 4: compare_price  (pure / deterministic, no LLM, zero-mock)
 # ─────────────────────────────────────────────────────────────────────────────
 
 def _priced(id: str, category: str, price: float) -> dict:
@@ -250,7 +250,7 @@ def test_compare_price_only_compares_same_category():
 
 
 def test_compare_price_anchor_numbers_match_spec():
-    """The planning.md headline example is real: the $18 Y2K tee (lst_002) reads as a
+    """The headline example is real: the $18 Y2K tee (lst_002) reads as a
     great_deal against the 14 other tops (median $21.50)."""
     tee = next(i for i in load_listings() if i["id"] == "lst_002")
     result = tools.compare_price(tee, load_listings())
@@ -339,7 +339,7 @@ def test_rank_by_profile_all_equal_affinity_preserves_relevance_order():
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Tool 6: check_trends  (Stretch 4 — external call via _fetch_trend_ranking seam)
+# Tool 6: check_trends  (external call via _fetch_trend_ranking seam)
 # ─────────────────────────────────────────────────────────────────────────────
 
 def test_check_trends_unavailable_when_fetch_raises(monkeypatch):

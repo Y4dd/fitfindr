@@ -1,7 +1,7 @@
 """
 agent.py
 
-The FitFindr planning loop. Orchestrates the three tools in response to a
+The FitFindr planning loop. Orchestrates the six tools in response to a
 natural language user query, passing state between them via a session dict.
 
 Complete tools.py and test each tool in isolation before implementing this file.
@@ -31,7 +31,7 @@ PROFILE_PATH = "data/style_profile.json"
 # ── query parsing (hybrid: regex → LLM fallback → raw query) ───────────────────
 
 # Canonical size labels. Word sizes ("Medium") and abbreviations ("M") both map here
-# so the parser is robust to how the user phrases it (see planning.md, Planning Loop).
+# so the parser is robust to how the user phrases it.
 _SIZE_CANON = {
     "xxs": "XXS", "extra extra small": "XXS",
     "xs": "XS", "extra small": "XS",
@@ -153,7 +153,7 @@ def _llm_parse_query(query: str) -> dict | None:
 def _no_results_message(parsed: dict) -> str:
     """Actionable error string for the empty-search branch — echoes the filters back
     and, when any were set, admits the retry ladder already tried loosening them
-    (Stretch 1) so the message doesn't suggest a fix we silently attempted."""
+    so the message doesn't suggest a fix we silently attempted."""
     msg = f"I couldn't find any listings matching '{parsed['description']}'"
     if parsed["size"]:
         msg += f" in size {parsed['size']}"
@@ -170,7 +170,7 @@ def _no_results_message(parsed: dict) -> str:
     return msg
 
 
-# ── retry ladder (Stretch 1) ──────────────────────────────────────────────────
+# ── retry ladder ──────────────────────────────────────────────────
 
 def _retry_note(item: dict, *, dropped_size: bool, dropped_price: bool) -> str:
     """Banner text for a recovered (off-spec) search: name the filter(s) the ladder
@@ -189,7 +189,7 @@ def _retry_note(item: dict, *, dropped_size: bool, dropped_price: bool) -> str:
 def _search_with_fallback(
     description: str, size: str | None, max_price: float | None
 ) -> tuple[list[dict], str | None]:
-    """Stretch 1 — ordered relaxation ladder. Return ``(results, retry_note)``.
+    """ordered relaxation ladder. Return ``(results, retry_note)``.
 
     Runs `search_listings` on a ladder of progressively looser filters and returns
     the first non-empty result set, along with a note describing what was loosened:
@@ -226,7 +226,7 @@ def _search_with_fallback(
     return [], None
 
 
-# ── style-profile helpers (Stretch 3) ────────────────────────────────────────
+# ── style-profile helpers ────────────────────────────────────────
 
 def _empty_profile() -> dict:
     return {"style_tags": {}, "colors": {}, "categories": {}, "brands": {},
@@ -334,16 +334,16 @@ def _new_session(query: str, wardrobe: dict) -> dict:
         "query": query,              # original user query
         "parsed": {},                # extracted description / size / max_price
         "search_results": [],        # list of matching listing dicts
-        "retry_note": None,          # Stretch 1: set when the ladder loosened a filter
+        "retry_note": None,          # set when the ladder loosened a filter
         "selected_item": None,       # top result, passed into suggest_outfit
-        "price_check": None,         # Stretch 2: compare_price verdict dict (None on error path)
+        "price_check": None,         # compare_price verdict dict (None on error path)
         "wardrobe": wardrobe,        # user's wardrobe dict
         "outfit_suggestion": None,   # string returned by suggest_outfit
         "fit_card": None,            # string returned by create_fit_card
         "error": None,               # set if the interaction ended early
-        "style_profile": None,       # Stretch 3: loaded at run start, updated on selection
-        "profile_note": None,        # Stretch 3: banner from pre-update profile taste signals
-        "trend_check": None,         # Stretch 4: check_trends verdict dict (None on error path)
+        "style_profile": None,       # loaded at run start, updated on selection
+        "profile_note": None,        # banner from pre-update profile taste signals
+        "trend_check": None,         # check_trends verdict dict (None on error path)
     }
 
 
@@ -384,10 +384,10 @@ def run_agent(query: str, wardrobe: dict) -> dict:
         parsed["description"] = query.strip()
     session["parsed"] = parsed
 
-    # Step 3a (Stretch 3) — load style profile before the search.
+    # Step 3a — load style profile before the search.
     session["style_profile"] = _load_profile(wardrobe)
 
-    # Step 3b — search with fallback (Stretch 1): exact, then relax size, then size+price.
+    # Step 3b — search with fallback: exact, then relax size, then size+price.
     results, retry_note = _search_with_fallback(
         parsed["description"], parsed["size"], parsed["max_price"]
     )
@@ -400,7 +400,7 @@ def run_agent(query: str, wardrobe: dict) -> dict:
         session["error"] = _no_results_message(parsed)
         return session
 
-    # Step 5 (Stretch 3) — re-rank survivors by style profile; select top result.
+    # Step 5 — re-rank survivors by style profile; select top result.
     pre_update_profile = session["style_profile"]
     ranked = rank_by_profile(session["search_results"], pre_update_profile)
     session["search_results"] = ranked
@@ -408,14 +408,14 @@ def run_agent(query: str, wardrobe: dict) -> dict:
     session["selected_item"] = selected
     session["profile_note"] = _profile_note(pre_update_profile)
 
-    # Step 6 (Stretch 2) — price check: non-branching step after selection.
+    # Step 6 — price check: non-branching step after selection.
     session["price_check"] = compare_price(selected, load_listings())
 
-    # Step 7 (Stretch 3) — learn from the selection and persist.
+    # Step 7 — learn from the selection and persist.
     session["style_profile"] = _update_profile(pre_update_profile, selected)
     _save_profile(session["style_profile"])
 
-    # Step 8 (Stretch 4) — trend check: non-branching step using the parsed size scope.
+    # Step 8 — trend check: non-branching step using the parsed size scope.
     session["trend_check"] = check_trends(selected, load_listings(), parsed["size"])
 
     # Steps 9–10 — style it, caption it, return the filled session.

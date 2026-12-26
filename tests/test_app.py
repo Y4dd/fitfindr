@@ -67,7 +67,7 @@ def test_handle_query_happy_path_formats_listing_and_fills_panels(monkeypatch):
 
 
 def test_handle_query_shows_price_check_panel(monkeypatch):
-    """Stretch 2: a successful search fills a dedicated price-check panel (panel 2)
+    """a successful search fills a dedicated price-check panel (panel 2)
     with the compare_price verdict. rank_by_profile may select a different top item
     than lst_002, so we assert the verdict structure rather than a specific price."""
     monkeypatch.setattr(tools, "_get_groq_client", lambda: _fake_groq_client("styled!"))
@@ -104,7 +104,7 @@ def test_handle_query_routes_empty_wardrobe_choice(monkeypatch):
 
 
 def test_handle_query_prepends_retry_banner_above_listing(monkeypatch):
-    """Stretch 1: when the agent recovered via the retry ladder, handle_query shows
+    """when the agent recovered via the retry ladder, handle_query shows
     the retry_note as a banner ABOVE the formatted listing."""
     note = "↔ test retry note — loosened the size filter"
 
@@ -152,7 +152,7 @@ def test_handle_query_prepends_profile_note_banner(monkeypatch):
 
 
 def test_handle_query_shows_trend_check_banner(monkeypatch):
-    """Stretch 4: when run_agent returns a trend_check, handle_query renders its verdict
+    """when run_agent returns a trend_check, handle_query renders its verdict
     as a banner above the listing text."""
     trend_verdict = "🔥 On-trend — vintage styles are rising on Google right now."
     fake_session = {

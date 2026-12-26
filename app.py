@@ -32,7 +32,7 @@ def handle_query(user_query: str, wardrobe_choice: str) -> tuple[str, str, str, 
         A tuple of four strings:
             (listing_text, price_check, outfit_suggestion, fit_card)
         Each string maps to one of the four output panels in the UI. The price-check
-        panel (Stretch 2) sits between the listing and the outfit.
+        panel sits between the listing and the outfit.
     """
     # 1. Guard an empty query — don't bother the agent.
     if not user_query or not user_query.strip():
@@ -53,7 +53,7 @@ def handle_query(user_query: str, wardrobe_choice: str) -> tuple[str, str, str, 
         return session["error"], "", "", ""
 
     # 5. A match: format the listing and hand the generated strings to their panels.
-    #    Stretch 1 — if the retry ladder loosened a filter to find this off-spec item,
+    #    if the retry ladder loosened a filter to find this off-spec item,
     #    prepend its note as a banner above the listing so the user knows why.
     listing_text = _format_listing(session["selected_item"])
     # Banners stack above the listing (last prepended = topmost): retry → style → trend → listing.
@@ -67,7 +67,7 @@ def handle_query(user_query: str, wardrobe_choice: str) -> tuple[str, str, str, 
     if retry_note:
         listing_text = f"{retry_note}\n\n{listing_text}"
 
-    # Stretch 2 — the price-check verdict goes in its own panel (empty if unavailable).
+    # the price-check verdict goes in its own panel (empty if unavailable).
     price_check = session.get("price_check")
     price_text = price_check["verdict"] if price_check else ""
 

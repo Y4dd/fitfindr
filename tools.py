@@ -33,13 +33,13 @@ from utils.data_loader import load_listings
 
 load_dotenv()
 
-# Filler words stripped from the query before keyword scoring (locked in planning.md).
+# Filler words stripped from the query before keyword scoring.
 _STOP_WORDS = {"a", "an", "the", "for", "in", "with", "looking", "want", "need"}
 
 # Groq model used by the two generative tools.
 _MODEL = "llama-3.3-70b-versatile"
 
-# Returned by create_fit_card when there is no outfit to caption (locked in planning.md).
+# Returned by create_fit_card when there is no outfit to caption.
 _NO_OUTFIT_MSG = "⚠️ No outfit to write up yet — run a search that finds an item first."
 
 
@@ -85,7 +85,7 @@ def search_listings(
         id, title, description, category, style_tags (list), size,
         condition, price (float), colors (list), brand, platform
 
-    Pipeline (see planning.md, Tool 1): price filter -> token size filter ->
+    Pipeline: price filter -> token size filter ->
     keyword-overlap scoring -> drop score 0 -> sort by score desc, ties by price.
     """
     listings = load_listings()
@@ -258,9 +258,9 @@ def create_fit_card(outfit: str, new_item: dict) -> str:
     )
 
 
-# ── Tool 4: compare_price (Stretch 2) ─────────────────────────────────────────
+# ── Tool 4: compare_price ─────────────────────────────────────────
 
-# Verdict templates per band (wording locked in planning.md). Prices use :g so a
+# Verdict templates per band. Prices use :g so a
 # whole-dollar float renders without the trailing ".0" (18.0 -> "18", 21.5 -> "21.5").
 _PRICE_VERDICTS = {
     "great_deal": "💰 Great deal — ${price:g} is below the ${median:g} median for "
@@ -294,7 +294,7 @@ def compare_price(new_item: dict, comparables: list[dict]) -> dict:
             n_comparables — number of same-category peers used (int)
             category      — new_item's category (str)
 
-    Banding (see planning.md, Tool 4): percentile = share of peers priced strictly
+    Banding: percentile = share of peers priced strictly
     below new_item; <= 25 -> great_deal, > 75 -> high, else fair.
 
     Failure mode: fewer than 3 same-category peers (e.g. any accessories item, which
@@ -372,7 +372,7 @@ def _fetch_trend_ranking(terms: list[str]) -> list[str]:
     return sorted(means.index.tolist(), key=lambda t: (-means[t], t))
 
 
-# ── Tool 5: rank_by_profile (Stretch 3) ──────────────────────────────────────
+# ── Tool 5: rank_by_profile ──────────────────────────────────────
 
 def rank_by_profile(listings: list[dict], profile: dict) -> list[dict]:
     """Re-rank an already-relevance-sorted list of listings by the user's learned
@@ -434,7 +434,7 @@ def rank_by_profile(listings: list[dict], profile: dict) -> list[dict]:
     return [listing for _, listing in scored]
 
 
-# ── Tool 6: check_trends (Stretch 4) ─────────────────────────────────────────
+# ── Tool 6: check_trends ─────────────────────────────────────────
 
 def check_trends(
     new_item: dict,

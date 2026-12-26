@@ -173,7 +173,7 @@ def test_run_agent_uses_llm_fallback_when_regex_finds_no_description(monkeypatch
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Stretch 1: _search_with_fallback — the ordered relaxation ladder
+# _search_with_fallback — the ordered relaxation ladder
 # (pure / deterministic — exercises the real search_listings over the real dataset)
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -231,7 +231,7 @@ def test_fallback_with_no_filters_has_nothing_to_relax():
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Stretch 1: run_agent wires the ladder — a recovered near-miss runs to completion
+# run_agent wires the ladder — a recovered near-miss runs to completion
 # ─────────────────────────────────────────────────────────────────────────────
 
 def test_run_agent_recovered_search_sets_retry_note_and_completes(monkeypatch, tmp_path):
@@ -251,7 +251,7 @@ def test_run_agent_recovered_search_sets_retry_note_and_completes(monkeypatch, t
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Stretch 2: run_agent wires the price check — a successful search stores a verdict
+# run_agent wires the price check — a successful search stores a verdict
 # ─────────────────────────────────────────────────────────────────────────────
 
 def test_run_agent_happy_path_runs_price_check(monkeypatch, tmp_path):
@@ -283,7 +283,7 @@ def test_run_agent_no_results_leaves_price_check_none(monkeypatch):
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Stretch 3 helpers: _load_profile, _update_profile, _save_profile
+# _load_profile, _update_profile, _save_profile
 # (pure over tmp files — no network mocks needed)
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -377,7 +377,7 @@ def test_load_profile_missing_file_seeds_from_wardrobe(monkeypatch, tmp_path):
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Stretch 3: run_agent wiring — load → re-rank → profile_note → update → save
+# run_agent wiring — load → re-rank → profile_note → update → save
 # ─────────────────────────────────────────────────────────────────────────────
 
 def test_run_agent_stores_style_profile_and_profile_note(monkeypatch, tmp_path):
@@ -433,7 +433,7 @@ def test_run_agent_cold_profile_gives_none_profile_note(monkeypatch, tmp_path):
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Stretch 4: run_agent wires trend check — a successful search stores the result
+# run_agent wires trend check — a successful search stores the result
 # ─────────────────────────────────────────────────────────────────────────────
 
 def test_run_agent_happy_path_stores_trend_check(monkeypatch, tmp_path):
